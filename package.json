@@ -1,0 +1,49 @@
+{
+  "name": "opencode-adr-context-handoff",
+  "version": "0.1.0",
+  "description": "opencode plugin: ADR Context Handoff v2.3 compaction prompt with an empty-handoff guard",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p .",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "bun test",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build",
+    "prepare": "tsc -p ."
+  },
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "compaction",
+    "context",
+    "llm"
+  ],
+  "author": "Jay Johnston",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/johnstonjay/opencode-adr-context-handoff"
+  },
+  "peerDependencies": {
+    "@opencode/plugin": ">=2.4.2 <3",
+    "effect": "^4.0.0"
+  },
+  "devDependencies": {
+    "@opencode/plugin": "^2.4.2",
+    "@types/bun": "^1.4.5",
+    "effect": "^4.1.0",
+    "typescript": "^7.0.2"
+  }
+}
