@@ -1,11 +1,11 @@
 # opencode-adr-context-handoff
 
 An opencode (V2 plugin API) plugin that replaces the compaction summary with the
-[ADR Context Handoff v2.3](https://github.com/johnstonjay/portable-ai-skills/tree/main/context-handoff-adr)
+[ADR Context Handoff v2.3.1](https://github.com/johnstonjay/portable-ai-skills/tree/main/context-handoff-adr)
 prompt and guards against empty handoffs.
 
 The handoff has seven sections: Context/Goal, Decisions Made (ADR), Thresholds & Limits, Exact Values
-Ledger, Errors & Workarounds, Key State, and Open Questions / Next Steps. Changed values are written as
+Ledger, Errors & Workarounds, Key State, and Open Questions / Next Steps. Each decision carries a Rationale, changed values are written as
 `current (was old)`, errors as `error -> fix`, and credentials as `<redacted>`.
 
 ## Install
@@ -64,7 +64,8 @@ From the skills repo (one model, grok-4.7, 3 real sessions of 26-30K tokens, 16 
 10 runs per arm per session): no compaction 14.17/16, v2.2 at a 2,000-token request 11.30, v2.3 at
 2,000 12.47 (+1.17, 95% CI +0.55 to +1.87). Most of that gain is length: v2.3 makes the model write
 about 1.6x the request, and v2.2 asked for the same output length scores the same. 0 empty handoffs and
-0 credential leaks in 177 compactions. One model and three sessions; measure your own `lengthRatio`.
+0 credential leaks in 177 compactions. v2.3.1 adds a Rationale to each decision and scored 12.28 on
+the same bench, a tie with v2.3 (-0.18, CI -0.85 to +0.47) at the same length. One model and three sessions; measure your own `lengthRatio`.
 Full method and numbers: `benchmarks/context-handoff-adr/` in the skills repo.
 
 ## Notes
