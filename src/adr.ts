@@ -44,16 +44,40 @@ export function fillPrompt(budget: number, historyTokens: number, turns: number 
 
 export const REQUIRED_HEADINGS = ["ADR Context Handoff", "Decisions", "Exact Values Ledger", "Open Questions"] as const
 
-export type GuardState = "near_empty" | "over_long" | "ok"
+export type GuardState = "near_empty" | "template_echo" | "over_long" | "ok"
+
+/** Literal template lines (v2.3.2) and writing-guide examples (v2.3.3). Two or more in a handoff = an echoed prompt. */
+export const TEMPLATE_ECHO_MARKERS = [
+  "the objective, in one or two sentences.",
+  "one line per decision: **decision:** what stands now",
+  "<what> = <value>",
+  "<what> = <current> (was <first>",
+  "<what failed> (<exact error or cause>)",
+  "<what is pending> | owner:",
+  "<what it governs>: <condition> <value with unit>",
+  "one line per workstream: done, in progress, or blocked, naming files or artifacts",
+  "standing rules and user preferences: one line each, in the user's words.",
+  "sweep the whole history, not only the final turns, for everything still unfinished",
+  "resize with libvips lanczos3",
+  "re-ran with --cacert certs/lab-ca.pem",
+  "30d is already the default, so setting it would free no disk",
+] as const
+
+export function isTemplateEcho(text: string, minHits = 2): boolean {
+  const lower = (text ?? "").toLowerCase()
+  return TEMPLATE_ECHO_MARKERS.filter((m) => lower.includes(m)).length >= minHits
+}
 
 /**
- * Handoff guard. near_empty: under max(80, 0.15 x B) tokens or missing 2+ required headings (retry once at 2 x B).
+ * Handoff guard. near_empty: under max(80, 0.15 x B) tokens or missing 2+ required headings. template_echo: the
+ * model copied the prompt's placeholders or examples instead of session state. Both: retry once at 2 x B.
  * over_long: over 1.25 x B x lengthRatio (flag only; never run a second "shorten it" pass).
  */
 export function guard(text: string, budget: number, lengthRatio = 1): GuardState {
   const tokens = estimateTokens(text)
   const missing = REQUIRED_HEADINGS.filter((h) => !(text ?? "").includes(h)).length
   if (tokens < Math.max(80, 0.15 * budget) || missing >= 2) return "near_empty"
+  if (isTemplateEcho(text)) return "template_echo"
   if (tokens > 1.25 * budget * lengthRatio) return "over_long"
   return "ok"
 }

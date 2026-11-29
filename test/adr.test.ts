@@ -37,6 +37,11 @@ describe("guard", () => {
     expect(guard(".", 2000)).toBe("near_empty")
     expect(guard("## ADR Context Handoff\n### Decisions\n" + "y".repeat(2000), 2000)).toBe("near_empty")
   })
+  test("template echo is rejected", () => {
+    const echo = good() + "\n- The objective, in one or two sentences.\n- <what> = <value>\n"
+    expect(guard(echo, 1000)).toBe("template_echo")
+    expect(guard(good() + "\n- port = 8443 (was 8080)\n", 1000)).toBe("ok")
+  })
   test("ok and over-long against the expected length", () => {
     expect(guard(good(), 1000)).toBe("ok")
     expect(guard(good("z".repeat(8000)), 1000)).toBe("over_long")
@@ -68,6 +73,7 @@ describe("serialize", () => {
   })
   test("prompt is filled", () => {
     const p = fillPrompt(2000, 28000)
+    expect(p).toContain("Writing guide")
     expect(p).toContain("8000 characters")
     expect(p).not.toContain("{budget}")
   })
@@ -81,6 +87,13 @@ describe("writeHandoff", () => {
     expect(r?.summary).toContain("ADR Context Handoff")
     expect((r?.metadata.adrHandoff as { retried: boolean }).retried).toBe(true)
     expect(seen[1]).toContain("800 tokens")
+  })
+  test("retries a template echo, then falls back if it echoes again", async () => {
+    const echo = good() + "\n- The objective, in one or two sentences.\n- <what is pending> | owner: x\n"
+    const replies = [echo, good()]
+    const ok = await writeHandoff(messages, async () => ({ text: replies.shift()! }), undefined)
+    expect((ok?.metadata.adrHandoff as { retried: boolean }).retried).toBe(true)
+    expect(await writeHandoff(messages, async () => ({ text: echo }), undefined)).toBeUndefined()
   })
   test("falls back (undefined) when the guard fails twice or the call throws", async () => {
     expect(await writeHandoff(messages, async () => ({ text: "ok" }), undefined)).toBeUndefined()

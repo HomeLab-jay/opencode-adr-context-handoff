@@ -26,7 +26,7 @@ export interface HandoffResult {
 }
 
 /**
- * Write one ADR handoff with the guard: a near-empty first attempt is retried once at 2 x budget. Returns undefined
+ * Write one ADR handoff with the guard: a near-empty or template-echo first attempt is retried once at 2 x budget. Returns undefined
  * when both attempts fail the guard or the model call throws, so the caller keeps its own (built-in) compaction and
  * the history is never replaced by an empty handoff.
  */
@@ -50,11 +50,12 @@ export async function writeHandoff(
     let used = budget
     let text = await attempt(budget)
     let retried = false
-    if (guard(text, budget, lengthRatio) === "near_empty") {
+    const failed = (t: string, b: number) => ["near_empty", "template_echo"].includes(guard(t, b, lengthRatio))
+    if (failed(text, budget)) {
       retried = true
       used = budget * 2
       text = await attempt(used)
-      if (guard(text, used, lengthRatio) === "near_empty") return undefined
+      if (failed(text, used)) return undefined
     }
     const summary = redact(text.trim())
     return {

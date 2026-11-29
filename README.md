@@ -1,8 +1,8 @@
 # opencode-adr-context-handoff
 
 An opencode (V2 plugin API) plugin that replaces the compaction summary with the
-[ADR Context Handoff v2.3.1](https://github.com/johnstonjay/portable-ai-skills/tree/main/context-handoff-adr)
-prompt and guards against empty handoffs.
+[ADR Context Handoff v2.3.3](https://github.com/johnstonjay/portable-ai-skills/tree/main/context-handoff-adr)
+prompt and guards against empty or template-echo handoffs.
 
 The handoff has seven sections: Context/Goal, Decisions Made (ADR), Thresholds & Limits, Exact Values
 Ledger, Errors & Workarounds, Key State, and Open Questions / Next Steps. Each decision carries a Rationale, changed values are written as
@@ -38,8 +38,9 @@ On the `compaction` session hook it:
    tokens for histories of 20K+ tokens. The floor is applied last.
 3. Writes the handoff with `ctx.experimental.generate.text`, using the session's model unless
    `options.model` is set.
-4. Guard: if the handoff is under `max(80, 0.15 x budget)` tokens or is missing two of the required
-   headings, it retries once at twice the budget. If that also fails, or the model call throws, the
+4. Guard: if the handoff is under `max(80, 0.15 x budget)` tokens, is missing two of the required
+   headings, or copies two or more of the prompt's placeholder or example lines (template echo), it
+   retries once at twice the budget. If that also fails, or the model call throws, the
    plugin does nothing and opencode's built-in compaction runs. A handoff longer than
    `1.25 x budget x lengthRatio` is only flagged in metadata, never shortened by a second pass.
 5. Redacts credential-shaped strings and sets `event.result`, which skips opencode's own summary request.
@@ -65,7 +66,9 @@ From the skills repo (one model, grok-4.7, 3 real sessions of 26-30K tokens, 16 
 2,000 12.47 (+1.17, 95% CI +0.55 to +1.87). Most of that gain is length: v2.3 makes the model write
 about 1.6x the request, and v2.2 asked for the same output length scores the same. 0 empty handoffs and
 0 credential leaks in 177 compactions. v2.3.1 adds a Rationale to each decision and scored 12.28 on
-the same bench, a tie with v2.3 (-0.18, CI -0.85 to +0.47) at the same length. One model and three sessions; measure your own `lengthRatio`.
+the same bench, a tie with v2.3 (-0.18, CI -0.85 to +0.47) at the same length. v2.3.3 ends the prompt with a short
+writing guide (what to record, what to skip); in the skills repo's tests it raised Haiku 5.5 by 0.53 facts of 18
+(95% interval 0.10 to 0.97) and changed Fable, Opus and Sonnet by +0.12 (0.00 to 0.24). One model and three sessions; measure your own `lengthRatio`.
 Full method and numbers: `benchmarks/context-handoff-adr/` in the skills repo.
 
 ## Notes

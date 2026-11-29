@@ -1,7 +1,7 @@
 {
   "name": "opencode-adr-context-handoff",
-  "version": "0.2.0",
-  "description": "opencode plugin: ADR Context Handoff v2.3.1 compaction prompt with an empty-handoff guard",
+  "version": "0.3.0",
+  "description": "opencode plugin: ADR Context Handoff v2.3.3 compaction prompt with empty-handoff and template-echo guards",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
