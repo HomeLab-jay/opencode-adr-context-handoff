@@ -45,5 +45,11 @@
     "@types/bun": "^1.4.5",
     "effect": "^4.1.0",
     "typescript": "^7.0.2"
+  },
+  "overrides": {
+    "cross-spawn": "7.1.1",
+    "glob": "14.0.6",
+    "minimatch": "11.0.10",
+    "tar": "8.0.2"
   }
 }

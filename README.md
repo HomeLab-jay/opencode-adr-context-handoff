@@ -86,4 +86,9 @@ bun test
 npm run build
 ```
 
+The npm overrides in this checkout keep the lockfile on patched versions of `cross-spawn`,
+`glob`, `minimatch`, and `tar` while the OpenCode SDK still brings in older versions.
+These overrides apply when this repository is the npm project root, not when it is installed
+as a dependency. Remove them once an upstream SDK update passes `npm audit` without them.
+
 MIT. See LICENSE.
